@@ -4,3 +4,42 @@ GET {{MyStore_2026_10_12_HostAddress}}/weatherforecast/
 Accept: application/json
 
 ###
+
+### List all store products
+GET {{MyStore_2026_10_12_HostAddress}}/products
+Accept: application/json
+
+### Get a product by ID
+GET {{MyStore_2026_10_12_HostAddress}}/products/1
+Accept: application/json
+
+### Create a store product
+POST {{MyStore_2026_10_12_HostAddress}}/products
+Content-Type: application/json
+
+{
+  "name": "Wireless Mouse",
+  "category": "Electronics",
+  "price": 29.99,
+  "stock": 25
+}
+
+### Replace a store product
+PUT {{MyStore_2026_10_12_HostAddress}}/products/1
+Content-Type: application/json
+
+{
+  "name": "Classic Tee",
+  "category": "Apparel",
+  "price": 32.99,
+  "stock": 16
+}
+
+### Delete a store product
+DELETE {{MyStore_2026_10_12_HostAddress}}/products/1
+
+### Example not-found response
+GET {{MyStore_2026_10_12_HostAddress}}/products/999999
+Accept: application/json
+
+###
