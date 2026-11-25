@@ -34,11 +34,13 @@ public sealed class ProductService : IProductService
     {
         lock (_sync)
         {
+            ValidateRequest(request.Name, request.Category, request.Price, request.Stock);
+
             var product = new Product
             {
                 Id = _products.Count == 0 ? 1 : _products.Max(item => item.Id) + 1,
-                Name = request.Name,
-                Category = request.Category,
+                Name = request.Name.Trim(),
+                Category = request.Category.Trim(),
                 Price = request.Price,
                 Stock = request.Stock
             };
@@ -52,12 +54,14 @@ public sealed class ProductService : IProductService
     {
         lock (_sync)
         {
+            ValidateRequest(request.Name, request.Category, request.Price, request.Stock);
+
             var product = _products.FirstOrDefault(item => item.Id == id);
             if (product is null)
                 return null;
 
-            product.Name = request.Name;
-            product.Category = request.Category;
+            product.Name = request.Name.Trim();
+            product.Category = request.Category.Trim();
             product.Price = request.Price;
             product.Stock = request.Stock;
             return ToResponse(product);
@@ -75,6 +79,31 @@ public sealed class ProductService : IProductService
 
     private static ProductResponse ToResponse(Product product) =>
         new(product.Id, product.Name, product.Category, product.Price, product.Stock);
+
+    private static void ValidateRequest(
+        string name,
+        string category,
+        decimal price,
+        int stock)
+    {
+        if (string.IsNullOrWhiteSpace(name))
+            throw new ArgumentException("Product name is required.", nameof(name));
+
+        if (name.Length > 100)
+            throw new ArgumentException("Product name must be 100 characters or fewer.", nameof(name));
+
+        if (string.IsNullOrWhiteSpace(category))
+            throw new ArgumentException("Product category is required.", nameof(category));
+
+        if (category.Length > 100)
+            throw new ArgumentException("Product category must be 100 characters or fewer.", nameof(category));
+
+        if (price < 0)
+            throw new ArgumentException("Product price cannot be negative.", nameof(price));
+
+        if (stock < 0)
+            throw new ArgumentException("Product stock cannot be negative.", nameof(stock));
+    }
 
     private sealed class Product
     {

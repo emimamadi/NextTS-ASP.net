@@ -7,10 +7,12 @@ public sealed record CreateProductRequest
 {
     /// <summary>Product display name.</summary>
     [Required]
+    [StringLength(100, MinimumLength = 1)]
     public required string Name { get; init; }
 
     /// <summary>Product category.</summary>
     [Required]
+    [StringLength(100, MinimumLength = 1)]
     public required string Category { get; init; }
 
     /// <summary>Unit price of the product.</summary>
@@ -27,10 +29,12 @@ public sealed record UpdateProductRequest
 {
     /// <summary>Product display name.</summary>
     [Required]
+    [StringLength(100, MinimumLength = 1)]
     public required string Name { get; init; }
 
     /// <summary>Product category.</summary>
     [Required]
+    [StringLength(100, MinimumLength = 1)]
     public required string Category { get; init; }
 
     /// <summary>Unit price of the product.</summary>

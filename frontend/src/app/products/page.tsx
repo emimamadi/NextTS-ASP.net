@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 type Product = {
   id: number;
@@ -40,6 +41,8 @@ export default function ProductsPage() {
   const [editingId, setEditingId] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState("All");
 
   const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5192";
 
@@ -74,14 +77,28 @@ export default function ProductsPage() {
     event.preventDefault();
 
     if (!form.name.trim() || !form.category.trim()) {
+      setError("Name and category are required.");
+      return;
+    }
+
+    const price = Number(form.price);
+    const stock = Number(form.stock);
+
+    if (!Number.isFinite(price) || price < 0) {
+      setError("Price must be zero or a positive number.");
+      return;
+    }
+
+    if (!Number.isInteger(stock) || stock < 0) {
+      setError("Stock must be a whole number of zero or more.");
       return;
     }
 
     const payload = {
       name: form.name.trim(),
       category: form.category.trim(),
-      price: Number(form.price) || 0,
-      stock: Number(form.stock) || 0,
+      price,
+      stock,
     };
 
     const method = editingId !== null ? "PUT" : "POST";
@@ -140,6 +157,22 @@ export default function ProductsPage() {
     }
   };
 
+  const filteredProducts = useMemo(() => {
+    const query = searchQuery.trim().toLowerCase();
+
+    return products.filter((product) => {
+      const matchesCategory =
+        selectedCategory === "All" ||
+        product.category.toLowerCase() === selectedCategory.toLowerCase();
+      const matchesSearch =
+        query.length === 0 ||
+        product.name.toLowerCase().includes(query) ||
+        product.category.toLowerCase().includes(query);
+
+      return matchesCategory && matchesSearch;
+    });
+  }, [products, searchQuery, selectedCategory]);
+
   return (
     <main className="min-h-screen bg-[#f5f6f8] text-slate-900">
       <div className="mx-auto max-w-350 px-4 py-6">
@@ -161,21 +194,43 @@ export default function ProductsPage() {
               <span className="text-lg text-slate-400">⌕</span>
               <input
                 aria-label="Search products"
+                value={searchQuery}
+                onChange={(event) => setSearchQuery(event.target.value)}
                 className="w-full bg-transparent text-sm text-slate-700 outline-none placeholder:text-slate-400"
                 placeholder="Search in products, brands and more"
               />
             </div>
 
-            <button className="rounded-2xl border border-orange-200 bg-orange-50 px-4 py-2 text-sm font-semibold text-orange-600">
+            <Link
+              href="/login"
+              className="rounded-2xl border border-orange-200 bg-orange-50 px-4 py-2 text-sm font-semibold text-orange-600"
+            >
               Login / Register
-            </button>
+            </Link>
           </div>
 
           <nav className="mt-4 flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => setSelectedCategory("All")}
+              className={`rounded-full border px-3 py-2 text-sm transition ${
+                selectedCategory === "All"
+                  ? "border-orange-500 bg-orange-500 text-white"
+                  : "border-slate-200 bg-slate-50 text-slate-600 hover:border-orange-200 hover:bg-orange-50"
+              }`}
+            >
+              All
+            </button>
             {categories.map((category) => (
               <button
                 key={category}
-                className="rounded-full border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-600 transition hover:border-orange-200 hover:bg-orange-50 hover:text-orange-600"
+                type="button"
+                onClick={() => setSelectedCategory(category)}
+                className={`rounded-full border px-3 py-2 text-sm transition ${
+                  selectedCategory === category
+                    ? "border-orange-500 bg-orange-500 text-white"
+                    : "border-slate-200 bg-slate-50 text-slate-600 hover:border-orange-200 hover:bg-orange-50"
+                }`}
               >
                 {category}
               </button>
@@ -248,6 +303,8 @@ export default function ProductsPage() {
                 </label>
                 <input
                   name="name"
+                  required
+                  maxLength={100}
                   value={form.name}
                   onChange={handleChange}
                   className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-slate-800 placeholder:text-slate-400 outline-none focus:border-orange-300 focus:bg-white"
@@ -261,6 +318,8 @@ export default function ProductsPage() {
                 </label>
                 <input
                   name="category"
+                  required
+                  maxLength={100}
                   value={form.category}
                   onChange={handleChange}
                   className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-slate-800 placeholder:text-slate-400 outline-none focus:border-orange-300 focus:bg-white"
@@ -278,6 +337,7 @@ export default function ProductsPage() {
                     type="number"
                     min="0"
                     step="0.01"
+                    required
                     value={form.price}
                     onChange={handleChange}
                     className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-slate-800 outline-none focus:border-orange-300 focus:bg-white"
@@ -292,6 +352,7 @@ export default function ProductsPage() {
                     type="number"
                     min="0"
                     step="1"
+                    required
                     value={form.stock}
                     onChange={handleChange}
                     className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-slate-800 outline-none focus:border-orange-300 focus:bg-white"
@@ -332,7 +393,14 @@ export default function ProductsPage() {
                   Best sellers
                 </h2>
               </div>
-              <button className="rounded-full border border-slate-200 bg-slate-50 px-4 py-2 text-sm font-semibold text-slate-700">
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchQuery("");
+                  setSelectedCategory("All");
+                }}
+                className="rounded-full border border-slate-200 bg-slate-50 px-4 py-2 text-sm font-semibold text-slate-700"
+              >
                 See all
               </button>
             </div>
@@ -342,8 +410,13 @@ export default function ProductsPage() {
                 Loading products...
               </div>
             ) : (
+              filteredProducts.length === 0 ? (
+                <div className="rounded-3xl bg-white p-10 text-center text-slate-600 shadow-sm ring-1 ring-slate-200">
+                  No products match your search or category.
+                </div>
+              ) : (
               <div className="grid gap-4 md:grid-cols-2 2xl:grid-cols-3">
-                {products.map((product) => (
+                {filteredProducts.map((product) => (
                   <article
                     key={product.id}
                     className="rounded-[26px] bg-white p-4 shadow-sm ring-1 ring-slate-200 transition hover:-translate-y-1 hover:shadow-lg"
@@ -402,6 +475,7 @@ export default function ProductsPage() {
                   </article>
                 ))}
               </div>
+              )
             )}
           </div>
         </section>
