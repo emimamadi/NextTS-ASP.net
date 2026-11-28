@@ -54,11 +54,11 @@ public sealed class ProductService : IProductService
     {
         lock (_sync)
         {
-            ValidateRequest(request.Name, request.Category, request.Price, request.Stock);
-
             var product = _products.FirstOrDefault(item => item.Id == id);
             if (product is null)
                 return null;
+
+            ValidateRequest(request.Name, request.Category, request.Price, request.Stock);
 
             product.Name = request.Name.Trim();
             product.Category = request.Category.Trim();

@@ -137,6 +137,10 @@ export default function ProductsPage() {
   };
 
   const handleDelete = async (id: number) => {
+    if (!window.confirm("Delete this product?")) {
+      return;
+    }
+
     try {
       const response = await fetch(`${apiUrl}/products/${id}`, {
         method: "DELETE",

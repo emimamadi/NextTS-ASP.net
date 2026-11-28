@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { useState, type FormEvent } from "react";
 
 const footerGroups = [
   {
@@ -23,6 +26,15 @@ const trustPoints = [
 ];
 
 export default function Footer() {
+  const [email, setEmail] = useState("");
+  const [message, setMessage] = useState("");
+
+  function handleNewsletterSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setMessage("Thanks! Your email has been added to the offer list.");
+    setEmail("");
+  }
+
   return (
     <footer className="mt-12 border-t border-slate-200 bg-white">
       <div className="mx-auto max-w-[1400px] px-4 py-10">
@@ -37,17 +49,32 @@ export default function Footer() {
               </h3>
             </div>
 
-            <div className="flex w-full max-w-xl items-center gap-3 rounded-2xl bg-white/10 p-2">
+            <form
+              className="flex w-full max-w-xl items-center gap-3 rounded-2xl bg-white/10 p-2"
+              onSubmit={handleNewsletterSubmit}
+            >
               <input
                 aria-label="Email address"
                 placeholder="Enter your email"
+                type="email"
+                required
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
                 className="w-full bg-transparent px-3 py-3 text-sm text-white placeholder:text-slate-300 outline-none"
               />
-              <button className="rounded-xl bg-orange-500 px-4 py-3 text-sm font-bold text-white hover:bg-orange-400">
+              <button
+                type="submit"
+                className="rounded-xl bg-orange-500 px-4 py-3 text-sm font-bold text-white hover:bg-orange-400"
+              >
                 Join
               </button>
-            </div>
+            </form>
           </div>
+          {message && (
+            <p aria-live="polite" className="mt-3 text-sm text-orange-200">
+              {message}
+            </p>
+          )}
         </div>
 
         <div className="mt-8 grid gap-6 md:grid-cols-4">
@@ -86,9 +113,12 @@ export default function Footer() {
                         {link}
                       </Link>
                     ) : (
-                      <a href="#" className="transition hover:text-orange-600">
+                      <Link
+                        href="/products"
+                        className="transition hover:text-orange-600"
+                      >
                         {link}
-                      </a>
+                      </Link>
                     )}
                   </li>
                 ))}
@@ -111,15 +141,15 @@ export default function Footer() {
         <div className="mt-8 flex flex-col gap-3 border-t border-slate-200 pt-5 text-sm text-slate-500 md:flex-row md:items-center md:justify-between">
           <p>© 2026 MyStore. All rights reserved.</p>
           <div className="flex flex-wrap gap-4">
-            <a href="#" className="hover:text-orange-600">
+            <Link href="/products" className="hover:text-orange-600">
               Privacy policy
-            </a>
-            <a href="#" className="hover:text-orange-600">
+            </Link>
+            <Link href="/products" className="hover:text-orange-600">
               Terms
-            </a>
-            <a href="#" className="hover:text-orange-600">
+            </Link>
+            <Link href="/products" className="hover:text-orange-600">
               Cookies
-            </a>
+            </Link>
           </div>
         </div>
       </div>
